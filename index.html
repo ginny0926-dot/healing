@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寵物能量療癒 | 預約服務</title>
+    <style>
+        /* --- 基礎設定 --- */
+        :root {
+            /* 淺色彩虹色票 (Pastel Rainbow) */
+            --c-red: #FFEBEE;
+            --c-red-dark: #D32F2F;
+            --c-orange: #FFF3E0;
+            --c-orange-dark: #F57C00;
+            --c-yellow: #FFFDE7;
+            --c-yellow-dark: #FBC02D;
+            --c-green: #E8F5E9;
+            --c-green-dark: #388E3C;
+            --c-blue: #E1F5FE;
+            --c-blue-dark: #0288D1;
+            --c-purple: #F3E5F5;
+            --c-purple-dark: #7B1FA2;
+            
+            --bg-body: #F9FAFB;
+            --text-main: #374151;
+            --text-sub: #6B7280;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-top: 70px; /* 預留給固定導航的高度 */
+            padding-bottom: 40px;
+        }
+
+        /* --- 固定導航列 (Desktop & Mobile 統一邏輯) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 1000;
+            overflow-x: auto; /* 手機版橫向滑動 */
+            white-space: nowrap; /* 強制不換行 */
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            justify-content: center; /* 電腦版置中 */
+        }
+
+        /* 手機版靠左對齊以便滑動 */
+        @media (max-width: 768px) {
+            .navbar {
+                justify-content: flex-start;
+                padding: 0 10px;
+            }
+        }
+
+        .nav-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: var(--text-sub);
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-main);
+            background-color: #fafafa;
+        }
+
+        /* 個別選單懸停顏色 */
+        .nav-item[href="#price"]:hover { border-bottom-color: var(--c-red-dark); }
+        .nav-item[href="#rules"]:hover { border-bottom-color: var(--c-orange-dark); }
+        .nav-item[href="#brand"]:hover { border-bottom-color: var(--c-yellow-dark); }
+        .nav-item[href="#contact"]:hover { border-bottom-color: var(--c-green-dark); }
+        .nav-item[href="#faq"]:hover { border-bottom-color: var(--c-blue-dark); }
+
+        /* SVG 圖示設定 */
+        .icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* --- 內容容器 --- */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- 卡片式設計 --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-left: 6px solid transparent; /* 色條 */
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-icon {
+            width: 28px;
+            height: 28px;
+            margin-right: 12px;
+        }
+
+        /* --- 各區塊配色 --- */
+        #price { border-left-color: var(--c-red-dark); }
+        #price .card-header { color: var(--c-red-dark); }
+        
+        #rules { border-left-color: var(--c-orange-dark); }
+        #rules .card-header { color: var(--c-orange-dark); }
+        
+        #brand { border-left-color: var(--c-yellow-dark); }
+        #brand .card-header { color: var(--c-yellow-dark); }
+        
+        #contact { border-left-color: var(--c-green-dark); }
+        #contact .card-header { color: var(--c-green-dark); }
+        
+        #faq { border-left-color: var(--c-blue-dark); }
+        #faq .card-header { color: var(--c-blue-dark); }
+
+        /* --- 內容樣式 --- */
+        ul.list-check {
+            list-style: none;
+            padding: 0;
+        }
+        
+        ul.list-check li {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        ul.list-check li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #ccc;
+        }
+
+        /* 價格標示 */
+        .price-tag {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 10px 0;
+        }
+        .price-sub {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* 按鈕樣式 */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .btn:hover { opacity: 0.9; }
+
+        .btn-line { background-color: #06C755; color: white; }
+        .btn-ig { 
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); 
+            color: white; 
+        }
+
+        /* --- 手機版優化 --- */
+        @media (max-width: 600px) {
+            .card { padding: 20px; }
+            .card-title { font-size: 1.2rem; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#price" class="nav-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            價目表
+        </a>
+        <a href="#rules" class="nav-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            預約須知
+        </a>
+        <a href="#brand" class="nav-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            品牌介紹
+        </a>
+        <a href="#contact" class="nav-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            聯絡方式
+        </a>
+        <a href="#faq" class="nav-item">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            常見問題
+        </a>
+    </nav>
+
+    <main class="container">
+
+        <section id="price" class="card">
+            <div class="card-header">
+                <svg class="card-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                <h2 class="card-title">服務價目表</h2>
+            </div>
+            <div style="background-color: var(--c-red); padding: 20px; border-radius: 10px; text-align: center;">
+                <h3 style="color: var(--c-red-dark); margin-bottom: 5px;">寵物能量療癒</h3>
+                <div class="price-tag">NT$ 2,000</div>
+                <div class="price-sub">服務時間：60 分鐘</div>
+            </div>
+            <br>
+            <ul class="list-check">
+                <li><strong>服務形式：</strong>遠距能量調頻 / 深度療癒</li>
+                <li><strong>適用對象：</strong>焦慮、創傷、敏感、情緒不穩的毛孩</li>
+                <li><strong>包含內容：</strong>家長先提供 3–5 個主要困擾</li>
+<li>→ 療癒老師會依嚴重度排序</li>
+<li>→ 時間內(60分鐘)優先處理最核心的問題（過程不聊天，以深度療癒為主）</li>
+
+<li>→ 療癒老師會以文字報告回傳信箱供家長參考（收到訂單及問題後，一週內回覆）</li>
+            </ul>
+ <div class="card-header">
+                 
+            </div>
+            <div style="background-color: var(--c-red); padding: 20px; border-radius: 10px; text-align: center;">
+                <h3 style="color: var(--c-red-dark); margin-bottom: 5px;">寵物-7日持續守護</h3>
+                <div class="price-tag">NT$ 399 </div>
+                <div class="price-sub">服務時間：連續七日資料庫清理</div>
+            </div>
+            <br>
+            <ul class="list-check">
+                <li><strong>服務形式：</strong>遠距能量調頻</li>
+                <li><strong>適用對象：</strong>焦慮、創傷、敏感、情緒不穩的毛孩</li>
+                <li><strong>包含內容：</strong><li>✔ 召回散落的靈魂碎片，修補內在的安全感。</li>
+<li>
+✔ 清理深層意識資料庫，釋放不再需要的恐懼。</li>
+<li>
+✔ 行為能量調頻，協助回到穩定、柔軟的狀態。</li>
+
+
+
+            </ul>
+
+        </section>
+
+        <section id="rules" class="card">
+            <div class="card-header">
+                <svg class="card-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <h2 class="card-title">預約須知</h2>
+            </div>
+            <ul class="list-check">
+                <li>關於能量深度療癒，需要請家長提供 3-5 個主要困擾，我們會依嚴重程度排序。</li>
+                <li>療癒時間內（60分鐘內）優先處理最核心的問題。</li>
+                <li>本服務以「能量療癒」為核心，非聊天式溝通，過程專注於修復。</li>
+                <li>療癒結束後，將以文字紀錄形式整理並回傳報告。（Email or Line 皆可）</li>
+                <li>若需離世溝通或臨終陪伴，請先私訊評估。</li>
+            </ul>
+        </section>
+
+        <section id="brand" class="card">
+            <div class="card-header">
+                <svg class="card-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <h2 class="card-title">服務初衷</h2>
+            </div>
+            <p style="margin-bottom: 15px;">我們相信，毛孩的情緒與創傷不該只是被訓練忍耐，而是需要被看見與理解。</p>
+            <p style="margin-bottom: 15px;">透過深度的能量清理與修復，我們致力於協助毛孩釋放深層的恐懼與焦慮，讓靈魂回到最純淨、安定的狀態。</p>
+            <p>在這裡，我們提供一個安全、柔軟的空間，讓愛重新流動。</p>
+        </section>
+
+        <section id="contact" class="card">
+            <div class="card-header">
+                <svg class="card-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <h2 class="card-title">聯絡方式</h2>
+            </div>
+            <p style="margin-bottom: 20px;">歡迎透過以下方式進行預約或諮詢：</p>
+            
+            <div class="btn-group">
+                <a href="#" class="btn btn-line" target="_blank">
+                    <svg class="icon" viewBox="0 0 24 24" style="fill: currentColor; stroke: none;"><path d="M20.4,6.6C20.4,6.6,20.4,6.6,20.4,6.6C20.4,6.6,20.4,6.6,20.4,6.6C20.4,6.6,20.4,6.6,20.4,6.6c-0.6-1.5-1.9-2.7-3.4-3.3C15.5,2.7,13.8,2.4,12,2.4c-1.8,0-3.5,0.3-5,0.9C5.5,3.9,4.2,5.1,3.6,6.6C3,8.1,2.7,9.8,2.7,11.5c0,1.7,0.3,3.4,0.9,4.9c0.6,1.5,1.9,2.7,3.4,3.3c1.5,0.6,3.2,0.9,5,0.9c0.5,0,1.1,0,1.6-0.1c-0.1,0.2-0.3,0.5-0.5,0.9c-0.4,0.8-0.9,1.7-1.3,2.5c-0.1,0.2-0.1,0.4-0.1,0.6c0,0.5,0.4,0.9,0.9,0.9c0.3,0,0.6-0.1,0.8-0.3c2.3-1.8,4.5-3.8,6.5-5.9c0.7-0.7,1.2-1.5,1.6-2.4c0.6-1.5,0.9-3.2,0.9-4.9C21.3,9.8,21,8.1,20.4,6.6z"/></svg>
+                    LINE 諮詢
+                </a>
+                <a href="https://soul-paw.cashier.ecpay.com.tw/" class="btn btn-ig" target="_blank">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    點選我訂購
+                </a>
+            </div>
+        </section>
+
+        <section id="faq" class="card">
+            <div class="card-header">
+                <svg class="card-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <h2 class="card-title">常見問題</h2>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h4 style="color: var(--c-blue-dark); margin-bottom: 5px;">Q：需要帶毛孩到現場嗎？</h4>
+                <p style="color: var(--text-sub);">A：不需要喔。我們的服務為遠距能量療癒，無論您在何處，只要提供毛孩清楚的正面照片與名字，即可進行連結與修復。</p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h4 style="color: var(--c-blue-dark); margin-bottom: 5px;">Q：療癒過程中，主人需要做什麼？</h4>
+                <p style="color: var(--text-sub);">A：在約定的療癒時間內，建議讓毛孩處於安靜、放鬆的環境中。主人保持平常心即可，不需特別配合操作。</p>
+            </div>
+
+            <div>
+                <h4 style="color: var(--c-blue-dark); margin-bottom: 5px;">Q：只有貓狗適用嗎？</h4>
+                <p style="color: var(--text-sub);">A：我們曾服務過的主要為：貓、狗、兔子與鳥類，若有其他需求，請先私訊諮詢評估。</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer style="text-align: center; color: var(--text-sub); font-size: 0.8rem; margin-top: 40px;">
+        © 2024 寵物能量療癒. All Rights Reserved.
+    </footer>
+
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
